@@ -1,0 +1,9 @@
+# Runtime dependencies of the API image (no torch / plotting).
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+numpy>=1.26
+pandas>=2.2
+scipy>=1.11
+scikit-learn==1.9.1   # must match the version that pickled models/*/model.joblib
+joblib>=1.3

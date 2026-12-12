@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+data/raw/*.csv
+data/processed/
+mlruns/
+*.egg-info/
+.venv/
