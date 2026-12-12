@@ -88,23 +88,5 @@ The response contains the PM2.5 estimate, the alert level (0–3), a `low_covera
 2. A sensor-health alarm fires on 2 or more sensors in the same week (suggests a model or data-pipeline problem, not a single bad sensor).
 3. Shadow evaluation on sensor sites over 28 days: MAE > 1.25 × the validation MAE (7.1 µg/m³), or a heavy-day miss rate above 10% in the dense network.
 
-**Rollback steps**
-1. Switch the model version without rebuilding: both versions ship in the image.
-   `docker run -e MODEL_VERSION=v1 -p 8000:8000 green-pulse`, or redeploy the previous image tag `green-pulse:<previous-git-sha>`.
-2. Verify: `curl /health` must report `"model_version": "v1"`, then repeat the smoke request from CI.
-3. *Single faulty sensor (trigger from the health monitor):* a model rollback does not help. Drop the flagged sensor from the `sensors` list that callers send (data-level rollback) until it is recalibrated. In the simulation, a stuck urban sensor nearly triples its neighbours' error.
-4. Record the incident: which version, which trigger, and the MLflow run IDs of both versions (`mlflow.db`).
-5. Fix forward: retrain as a new version (`python -m green_pulse.train --version v3 ...`). It goes through CI and is promoted only after a 28-day shadow comparison with the serving version.
-
-## Demo (video, up to 2 min)
-1. `docker run -p 8000:8000 green-pulse`, open `localhost:8000/docs`.
-2. Send the example for Huairou with two neighbours. Show `low_coverage: true` and the warning.
-3. Send the same request with a sensor 1 km away. Show the dense regime and the standard threshold.
-4. Send an invalid request (dew point above temperature) and show the 422 response.
-5. Restart with `-e MODEL_VERSION=v1` and show `/health` (rollback).
-
 ## Data
 Beijing Multi-Site Air-Quality Data, UCI Machine Learning Repository, id 501 (Zhang et al., 2017), licence CC BY 4.0. 12 monitoring sites, hourly, 1 Mar 2013 – 28 Feb 2017. Public, aggregated, with no personal data. Station coordinates in `config.py` are approximate (±1 km).
-
-## Use of AI tools
-I used an AI assistant (Claude, Anthropic) to help structure the code, debug, and draft parts of the text of this README, the report and the Model Card. All experiments were run from this repository, and I reviewed the results and can explain and reproduce each of them.
